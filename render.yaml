@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: amesdraw
+    runtime: python
+    plan: standard
+    healthCheckPath: /api/status
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python scripts/fetch_jsme.py &&
+      (python -c "import pathlib, sys; sys.exit(0 if pathlib.Path('models/amesnet.pt').exists() else 1)" ||
+       (python scripts/prepare_data.py && python -m backend.ml.train --epochs 40))
+    startCommand: gunicorn -w 2 --threads 4 --timeout 120 -b 0.0.0.0:$PORT "backend.main:create_app()"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.15"
+      - key: AMESDRAW_HOST
+        value: "0.0.0.0"
+      - key: LLM_PROVIDER
+        value: "auto"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: "llama-3.3-70b-versatile"
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: "openrouter/free"

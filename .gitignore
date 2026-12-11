@@ -1,0 +1,22 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & logs
+.env
+*.log
+
+# Data & trained weights
+data/*
+!data/.gitkeep
+models/*.pt
+!models/.gitkeep

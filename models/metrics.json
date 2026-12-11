@@ -1,0 +1,67 @@
+{
+  "dataset_name": "TDC AMES (overall)",
+  "mode": "overall",
+  "seed": 42,
+  "quick": false,
+  "date": "2026-12-08 06:41 UTC",
+  "split_note": "Scaffold-split test set, an out-of-domain proxy, not the paper's split.",
+  "row_counts": {
+    "train": 5428,
+    "val": 679,
+    "test": 679
+  },
+  "gnn": {
+    "sensitivity": {
+      "value": 0.7222,
+      "ci_low": 0.6667,
+      "ci_high": 0.7712
+    },
+    "specificity": {
+      "value": 0.8579,
+      "ci_low": 0.8204,
+      "ci_high": 0.8954
+    },
+    "balanced_accuracy": {
+      "value": 0.7901,
+      "ci_low": 0.7568,
+      "ci_high": 0.8189
+    },
+    "mcc": {
+      "value": 0.5884,
+      "ci_low": 0.5197,
+      "ci_high": 0.6433
+    },
+    "auroc": {
+      "value": 0.8516,
+      "ci_low": 0.8233,
+      "ci_high": 0.8816
+    }
+  },
+  "baseline_rf": {
+    "sensitivity": {
+      "value": 0.6863,
+      "ci_low": 0.634,
+      "ci_high": 0.7418
+    },
+    "specificity": {
+      "value": 0.9062,
+      "ci_low": 0.8767,
+      "ci_high": 0.9357
+    },
+    "balanced_accuracy": {
+      "value": 0.7962,
+      "ci_low": 0.7672,
+      "ci_high": 0.8266
+    },
+    "mcc": {
+      "value": 0.6138,
+      "ci_low": 0.558,
+      "ci_high": 0.6721
+    },
+    "auroc": {
+      "value": 0.8679,
+      "ci_low": 0.843,
+      "ci_high": 0.8952
+    }
+  }
+}

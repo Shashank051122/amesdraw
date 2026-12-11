@@ -1,0 +1,144 @@
+/* Design tokens for AmesDraw — High-craft native desktop scientific workbench */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-caption: 11px;
+  --text-body: 13px;
+  --text-emphasis: 14.5px;
+  --text-section: 18px;
+  --text-title: 24px;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-window: 16px;
+
+  /* Light Palette — Clean Swiss Lab Aesthetic */
+  --bg: #F4F5F7;
+  --bg-glow: radial-gradient(circle at 18% 0%, rgba(0, 122, 255, 0.06), transparent 45%),
+             radial-gradient(circle at 85% 10%, rgba(52, 199, 89, 0.04), transparent 40%);
+  --surface: #FFFFFF;
+  --surface-subtle: #F8F9FB;
+  --surface-secondary: rgba(255, 255, 255, 0.84);
+  --surface-elevated: rgba(255, 255, 255, 0.96);
+  --label: #111318;
+  --label-secondary: #5C6270;
+  --separator: rgba(15, 23, 42, 0.12);
+  --separator-soft: rgba(15, 23, 42, 0.07);
+
+  --accent: #0066FF;
+  --accent-hover: #0052CC;
+  --accent-soft: rgba(0, 102, 255, 0.10);
+
+  --danger: #E53935;
+  --danger-text: #B71C1C;
+  --danger-bg: linear-gradient(135deg, rgba(229, 57, 53, 0.10), rgba(229, 57, 53, 0.04));
+  --danger-border: rgba(229, 57, 53, 0.28);
+
+  --safe: #10B981;
+  --safe-text: #047857;
+  --safe-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.11), rgba(16, 185, 129, 0.04));
+  --safe-border: rgba(16, 185, 129, 0.30);
+
+  --warning: #F59E0B;
+  --warning-text: #92400E;
+  --warning-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.13), rgba(245, 158, 11, 0.05));
+  --warning-border: rgba(245, 158, 11, 0.34);
+
+  --control-bg: rgba(15, 23, 42, 0.05);
+  --control-hover: rgba(15, 23, 42, 0.09);
+  --bubble-assistant: #F1F3F6;
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+  --shadow-sheet: 0 20px 60px rgba(15, 23, 42, 0.22);
+  --shadow-popover: 0 10px 30px rgba(15, 23, 42, 0.12);
+
+  --ease-mac: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 220ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1015;
+    --bg-glow: radial-gradient(circle at 20% 0%, rgba(45, 136, 255, 0.09), transparent 48%),
+               radial-gradient(circle at 82% 8%, rgba(16, 185, 129, 0.06), transparent 42%);
+    --surface: #151921;
+    --surface-subtle: #1B202B;
+    --surface-secondary: rgba(21, 25, 33, 0.84);
+    --surface-elevated: rgba(27, 32, 43, 0.96);
+    --label: #F1F5F9;
+    --label-secondary: #94A3B8;
+    --separator: rgba(148, 163, 184, 0.18);
+    --separator-soft: rgba(148, 163, 184, 0.10);
+
+    --accent: #3B82F6;
+    --accent-hover: #60A5FA;
+    --accent-soft: rgba(59, 130, 246, 0.16);
+
+    --danger: #EF4444;
+    --danger-text: #FCA5A5;
+    --danger-bg: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(239, 68, 68, 0.06));
+    --danger-border: rgba(239, 68, 68, 0.38);
+
+    --safe: #10B981;
+    --safe-text: #6EE7B7;
+    --safe-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(16, 185, 129, 0.06));
+    --safe-border: rgba(16, 185, 129, 0.36);
+
+    --warning: #F59E0B;
+    --warning-text: #FCD34D;
+    --warning-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(245, 158, 11, 0.06));
+    --warning-border: rgba(245, 158, 11, 0.38);
+
+    --control-bg: rgba(148, 163, 184, 0.12);
+    --control-hover: rgba(148, 163, 184, 0.20);
+    --bubble-assistant: #222834;
+
+    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 8px 28px rgba(0, 0, 0, 0.35);
+    --shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.65);
+    --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.55);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0D1015;
+  --bg-glow: radial-gradient(circle at 20% 0%, rgba(45, 136, 255, 0.09), transparent 48%),
+             radial-gradient(circle at 82% 8%, rgba(16, 185, 129, 0.06), transparent 42%);
+  --surface: #151921;
+  --surface-subtle: #1B202B;
+  --surface-secondary: rgba(21, 25, 33, 0.84);
+  --surface-elevated: rgba(27, 32, 43, 0.96);
+  --label: #F1F5F9;
+  --label-secondary: #94A3B8;
+  --separator: rgba(148, 163, 184, 0.18);
+  --separator-soft: rgba(148, 163, 184, 0.10);
+
+  --accent: #3B82F6;
+  --accent-hover: #60A5FA;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+
+  --danger: #EF4444;
+  --danger-text: #FCA5A5;
+  --danger-bg: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(239, 68, 68, 0.06));
+  --danger-border: rgba(239, 68, 68, 0.38);
+
+  --safe: #10B981;
+  --safe-text: #6EE7B7;
+  --safe-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(16, 185, 129, 0.06));
+  --safe-border: rgba(16, 185, 129, 0.36);
+
+  --warning: #F59E0B;
+  --warning-text: #FCD34D;
+  --warning-bg: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(245, 158, 11, 0.06));
+  --warning-border: rgba(245, 158, 11, 0.38);
+
+  --control-bg: rgba(148, 163, 184, 0.12);
+  --control-hover: rgba(148, 163, 184, 0.20);
+  --bubble-assistant: #222834;
+
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 8px 28px rgba(0, 0, 0, 0.35);
+  --shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.65);
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.55);
+}

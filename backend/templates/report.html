@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AmesDraw Screening Report</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, Arial, sans-serif;
+      color: #1d1d1f;
+      background: #f5f5f7;
+      margin: 0;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .sheet {
+      max-width: 860px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 28px 32px;
+      box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+    }
+    h1, h2 { margin-top: 0; letter-spacing: -0.01em; }
+    h1 { font-size: 24px; margin-bottom: 4px; }
+    h2 { font-size: 16px; margin-top: 24px; border-bottom: 1px solid #e5e5ea; padding-bottom: 6px; }
+    .meta { color: #6e6e73; font-size: 13px; margin-bottom: 18px; }
+    .smiles { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: #f2f2f7; padding: 6px 10px; border-radius: 6px; word-break: break-all; font-size: 13px; }
+    .verdict {
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin: 16px 0;
+    }
+    .verdict.pos { background: #fff2f1; color: #c41e14; border: 1px solid #ffc9c5; }
+    .verdict.neg { background: #effbf2; color: #167934; border: 1px solid #b9ebc7; }
+    .warn { background: #fff8eb; color: #8c5200; border: 1px solid #ffe0ad; padding: 10px 14px; border-radius: 8px; margin: 12px 0; font-size: 13px; }
+    .svg-box { text-align: center; padding: 12px; border: 1px solid #e5e5ea; border-radius: 10px; background: #fff; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #ececee; text-align: left; }
+    th { color: #6e6e73; font-weight: 600; }
+    .badge-pos { color: #c41e14; font-weight: 600; }
+    .badge-neg { color: #167934; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .tile { background: #f9f9fb; border: 1px solid #ececee; border-radius: 8px; padding: 10px; }
+    .tile .k { font-size: 11px; color: #6e6e73; }
+    .tile .v { font-size: 15px; font-weight: 600; }
+    .disclaimer { margin-top: 28px; font-size: 12px; color: #6e6e73; border-top: 1px solid #e5e5ea; padding-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <h1>AmesDraw Mutagenicity Screening Report</h1>
+    <div class="meta">Generated {{ generated_at }} &middot; Mode: <strong>{{ mode_label }}</strong></div>
+
+    <div class="smiles">{{ smiles }}</div>
+
+    <div class="verdict {{ 'pos' if is_positive else 'neg' }}">
+      {{ verdict }} (overall probability: {{ overall_pct }}%)
+    </div>
+
+    {% for w in warnings %}
+    <div class="warn">{{ w }}</div>
+    {% endfor %}
+
+    {% if svg %}
+    <h2>Highlighted Structure</h2>
+    <div class="svg-box">{{ svg | safe }}</div>
+    {% endif %}
+
+    <h2>Physicochemical Properties</h2>
+    <div class="grid">
+      <div class="tile"><div class="k">Molecular Weight</div><div class="v">{{ descriptors.get("mw", "-") }} Da</div></div>
+      <div class="tile"><div class="k">logP</div><div class="v">{{ descriptors.get("logp", "-") }}</div></div>
+      <div class="tile"><div class="k">TPSA</div><div class="v">{{ descriptors.get("tpsa", "-") }} &Aring;&sup2;</div></div>
+      <div class="tile"><div class="k">H-Bond Donors</div><div class="v">{{ descriptors.get("hbd", "-") }}</div></div>
+      <div class="tile"><div class="k">H-Bond Acceptors</div><div class="v">{{ descriptors.get("hba", "-") }}</div></div>
+      <div class="tile"><div class="k">Rotatable Bonds</div><div class="v">{{ descriptors.get("rotb", "-") }}</div></div>
+    </div>
+
+    <h2>Bacterial Strain Results (16 Tasks)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Strain</th>
+          <th>Mutation Type</th>
+          <th>Liver Enzymes (S9)</th>
+          <th>Probability</th>
+          <th>Call</th>
+          <th>Drivers</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tasks %}
+        <tr>
+          <td>{{ t.strain }}</td>
+          <td>{{ t.type }}</td>
+          <td>{{ "+S9 (with)" if t.s9 else "-S9 (without)" }}</td>
+          <td>{{ (t.p * 100) | round | int }}%</td>
+          <td class="{{ 'badge-pos' if t.positive else 'badge-neg' }}">{{ "Positive" if t.positive else "Negative" }}</td>
+          <td>{{ t.drivers | join(", ") if t.drivers else "-" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h2>Matched Structural Alerts</h2>
+    {% if alerts %}
+    <table>
+      <thead><tr><th>Alert</th><th>Mechanism</th></tr></thead>
+      <tbody>
+        {% for a in alerts %}
+        <tr><td><strong>{{ a.name }}</strong></td><td>{{ a.why }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>No structural alerts matched.</p>
+    {% endif %}
+
+    {% if explanation %}
+    <h2>AI Explanation (Local Ollama)</h2>
+    <p style="white-space: pre-wrap;">{{ explanation }}</p>
+    {% endif %}
+
+    <div class="disclaimer">
+      Research and educational screening aid only. Not a regulatory Ames test result or medical/toxicological advice.
+    </div>
+  </div>
+</body>
+</html>

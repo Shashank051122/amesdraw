@@ -1,0 +1,270 @@
+/* Bento Workbench layout: Sidebar + Compact Input Panel + Wide Multi-Widget Dashboard */
+
+.app-window {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image: var(--bg-glow);
+}
+
+.toolbar {
+  height: 54px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--separator);
+  background: var(--surface-secondary);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  z-index: 30;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .toolbar,
+  .sidebar {
+    background: var(--surface);
+  }
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.app-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent), #2563EB);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 102, 255, 0.28);
+}
+
+.app-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.app-subtitle {
+  font-size: var(--text-caption);
+  color: var(--label-secondary);
+  line-height: 1.2;
+}
+
+.toolbar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+
+.sidebar {
+  width: 224px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--separator);
+  background: var(--surface-secondary);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  padding: 14px 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+.content-pane {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 18px 20px;
+}
+
+/* Asymmetric Workbench: Left compact input rail + Wide right Bento stage */
+.content-grid {
+  max-width: 1460px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 356px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.input-rail {
+  position: sticky;
+  top: 0;
+}
+
+.bento-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+/* Multi-widget Bento grid inside Result */
+.result-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bento-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.bento-panel {
+  background: var(--surface-subtle);
+  border: 1px solid var(--separator-soft);
+  border-radius: 11px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.copilot-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.full-span {
+  grid-column: 1 / -1;
+}
+
+.statusbar {
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 18px;
+  border-top: 1px solid var(--separator);
+  background: var(--surface-secondary);
+  font-size: var(--text-caption);
+  color: var(--label-secondary);
+}
+
+.statusbar-left,
+.statusbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-toggle {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .app-brand-text {
+    display: none;
+  }
+}
+
+@media (max-width: 1120px) {
+  .content-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .input-rail {
+    position: static;
+  }
+
+  .bento-two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 740px) {
+  .toolbar {
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .app-subtitle {
+    display: none;
+  }
+
+  .sidebar-toggle {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 54px;
+    bottom: 30px;
+    left: 0;
+    z-index: 40;
+    transform: translateX(-105%);
+    transition: transform var(--dur-med) var(--ease-mac);
+    box-shadow: var(--shadow-sheet);
+    background: var(--surface);
+  }
+
+  .sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop.is-open {
+    display: block;
+    position: fixed;
+    top: 54px;
+    right: 0;
+    bottom: 30px;
+    left: 0;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 35;
+  }
+
+  .content-pane {
+    padding: 12px;
+  }
+
+  .statusbar-right {
+    display: none;
+  }
+}

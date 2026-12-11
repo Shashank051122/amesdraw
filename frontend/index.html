@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AmesDraw — Mutagenicity Screening</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/layout.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+</head>
+<body>
+  <div class="app-window">
+    <header class="toolbar">
+      <div class="toolbar-left">
+        <button id="sidebar-toggle" class="btn btn-secondary btn-icon sidebar-toggle" type="button" aria-label="Toggle examples and history" title="Examples & History">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M3 5h14M3 10h14M3 15h14" />
+          </svg>
+        </button>
+        <div class="app-brand">
+          <div class="app-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="10,2.5 16.5,6.25 16.5,13.75 10,17.5 3.5,13.75 3.5,6.25" />
+              <circle cx="10" cy="10" r="2.6" />
+            </svg>
+          </div>
+          <div class="app-brand-text">
+            <div class="app-title">AmesDraw</div>
+            <div class="app-subtitle">Mutagenicity screening</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar-center">
+        <div class="segmented" role="group" aria-label="Structure input mode">
+          <button id="mode-draw-btn" type="button" aria-pressed="true">Draw</button>
+          <button id="mode-text-btn" type="button" aria-pressed="false">Type / Paste</button>
+        </div>
+      </div>
+
+      <div class="toolbar-right">
+        <div id="ollama-pill" class="status-pill" title="Local Ollama status">
+          <span id="ollama-dot" class="status-dot" aria-hidden="true"></span>
+          <span id="ollama-pill-text" class="status-pill-text">Ollama: checking</span>
+        </div>
+        <button id="theme-toggle-btn" class="btn btn-secondary btn-icon" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4Z" />
+          </svg>
+        </button>
+        <button id="settings-btn" class="btn btn-secondary btn-icon" type="button" aria-label="Open settings" title="Settings">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="10" r="2.5" />
+            <path d="M10 3v1.5M10 15.5V17M3 10h1.5M15.5 10H17M5.05 5.05l1.06 1.06M13.89 13.89l1.06 1.06M14.95 5.05l-1.06 1.06M6.11 13.89l-1.06 1.06" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+      <aside id="sidebar" class="sidebar" aria-label="Analysis history">
+        <div>
+          <div class="sidebar-section-header">
+            <span>History</span>
+            <button id="clear-history-btn" class="btn btn-plain" type="button">Clear</button>
+          </div>
+          <div id="history-list" class="sidebar-list"></div>
+        </div>
+      </aside>
+
+      <main class="content-pane">
+        <div class="content-grid">
+          <!-- Left Input Rail -->
+          <section class="card input-rail" aria-labelledby="structure-heading">
+            <div class="card-header">
+              <h2 id="structure-heading" class="card-title">Molecule Input</h2>
+              <span class="card-caption">Sketch, SMILES, or name</span>
+            </div>
+
+            <div id="jsme-container" class="jsme-frame">
+              <div class="jsme-frame-bar">
+                <span>2D Molecular Sketcher</span>
+                <span>JSME</span>
+              </div>
+              <div class="jsme-wrap">
+                <div id="jsme-host" class="jsme-host"></div>
+                <div id="jsme-fallback" class="jsme-fallback-note is-hidden">
+                  Structure editor unavailable offline. Use the SMILES or Chemical name fields below.
+                </div>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="smiles-input" class="field-label">SMILES</label>
+              <div class="input-row">
+                <input id="smiles-input" class="text-input mono" type="text" placeholder="e.g. c1ccccc1[N+](=O)[O-]" autocomplete="off" spellcheck="false">
+                <button id="copy-smiles-btn" class="btn btn-secondary btn-icon" type="button" aria-label="Copy SMILES" title="Copy SMILES">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="7" y="7" width="9" height="9" rx="1.5" />
+                    <path d="M13 7V5.5A1.5 1.5 0 0 0 11.5 4h-6A1.5 1.5 0 0 0 4 5.5v6A1.5 1.5 0 0 0 5.5 13H7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="name-input" class="field-label">Chemical name</label>
+              <div class="input-row">
+                <div class="combobox-wrap">
+                  <input id="name-input" class="text-input combobox-input" type="text" placeholder="Type name or pick example..." autocomplete="off">
+                  <button id="examples-menu-btn" class="combobox-arrow-btn btn-icon" type="button" aria-label="Choose an example chemical" aria-expanded="false" aria-controls="examples-dropdown" title="Example chemicals">
+                    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5 7.5l5 5 5-5" />
+                    </svg>
+                  </button>
+                  <div id="examples-dropdown" class="combobox-menu is-hidden" role="listbox" aria-label="Example chemicals"></div>
+                </div>
+                <button id="lookup-btn" class="btn btn-secondary" type="button">Look up</button>
+              </div>
+              <div id="resolve-banner" class="inline-banner is-warning is-hidden" role="status"></div>
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-header">
+                <label for="sensitivity-slider" class="field-label">Sensitivity</label>
+                <span id="threshold-readout" class="card-caption">Balanced (50%)</span>
+              </div>
+              <div class="sens-presets" role="group" aria-label="Sensitivity presets">
+                <button type="button" class="sens-preset-btn" data-sens-threshold="0.70" aria-pressed="false">Strict</button>
+                <button type="button" class="sens-preset-btn" data-sens-threshold="0.50" aria-pressed="true">Balanced</button>
+                <button type="button" class="sens-preset-btn" data-sens-threshold="0.30" aria-pressed="false">Cautious</button>
+              </div>
+              <input id="sensitivity-slider" class="range-input" type="range" min="0.10" max="0.90" step="0.05" value="0.50">
+              <p class="helper-text">Cautious flags more molecules as risky; fewer mutagens are missed.</p>
+            </div>
+
+            <div id="structure-error" class="inline-banner is-danger is-hidden" role="alert"></div>
+
+            <div class="input-row">
+              <button id="analyze-btn" class="btn btn-primary flex-1" type="button" disabled>Analyze Molecule</button>
+              <button id="clear-btn" class="btn btn-secondary" type="button">Clear</button>
+            </div>
+          </section>
+
+          <!-- Right Bento Stage -->
+          <div class="bento-stage">
+            <!-- Result Dashboard Card -->
+            <section class="card" aria-labelledby="result-heading">
+              <div class="card-header">
+                <div>
+                  <h2 id="result-heading" class="card-title">Screening Result</h2>
+                  <div id="result-molecule-name" class="card-caption"></div>
+                </div>
+                <button id="download-report-btn" class="btn btn-secondary is-hidden" type="button">Download report</button>
+              </div>
+
+              <div id="result-empty" class="empty-state">
+                <div class="empty-state-badge" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="14,3 23.5,8.5 23.5,19.5 14,25 4.5,19.5 4.5,8.5" />
+                    <circle cx="14" cy="14" r="4" />
+                  </svg>
+                </div>
+                <h3>Draw or type a molecule</h3>
+                <p>Then you will see how likely it is to damage DNA in the Ames test.</p>
+                <div id="empty-example-chips" class="chips-row"></div>
+              </div>
+
+              <div id="result-loading" class="is-hidden" aria-live="polite">
+                <div class="skeleton skeleton-md"></div>
+                <div class="skeleton skeleton-lg"></div>
+                <div class="skeleton skeleton-sm"></div>
+              </div>
+
+              <div id="result-body" class="result-body is-hidden">
+                <div id="verdict-slot"></div>
+                <div id="domain-warning-slot"></div>
+                <div class="bento-two-col">
+                  <div class="bento-panel">
+                    <div id="structure-view-slot"></div>
+                  </div>
+                  <div class="bento-panel">
+                    <div id="alerts-slot"></div>
+                  </div>
+                </div>
+                <div id="heatmap-slot"></div>
+              </div>
+            </section>
+
+            <!-- AI Copilot Card -->
+            <section class="card" aria-labelledby="explain-heading">
+              <div class="card-header">
+                <div>
+                  <h2 id="explain-heading" class="card-title">AI Cheminformatics Copilot</h2>
+                  <div id="explain-caption" class="card-caption">Generated locally by Ollama</div>
+                </div>
+                <div class="input-row">
+                  <button id="stop-explain-btn" class="btn btn-secondary is-hidden" type="button">Stop</button>
+                  <button id="regen-explain-btn" class="btn btn-secondary is-hidden" type="button">Regenerate</button>
+                </div>
+              </div>
+              <div class="copilot-stack">
+                <div id="explanation-slot"></div>
+                <div id="chat-slot"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <footer class="statusbar">
+      <div class="statusbar-left">
+        <span id="status-mode-badge" class="badge">Rule-based heuristic</span>
+        <span id="status-model-text">Model: checking...</span>
+      </div>
+      <div class="statusbar-right">Research aid, not a regulatory result.</div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal Sheet -->
+  <div id="settings-backdrop" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="card-header">
+        <h2 id="settings-title" class="card-title">Settings</h2>
+        <button id="settings-close-x" class="btn btn-secondary btn-icon" type="button" aria-label="Close settings" title="Close">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M5 5l10 10M15 5L5 15" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="field-group">
+        <label for="settings-provider-select" class="field-label">AI provider</label>
+        <select id="settings-provider-select" class="select-input">
+          <option value="auto">Auto (Ollama on Mac -> Cloud fallback)</option>
+          <option value="ollama">Ollama (Local)</option>
+          <option value="groq">Groq (Cloud)</option>
+          <option value="openrouter">OpenRouter (Cloud)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="settings-model-select" class="field-label">Model</label>
+        <div class="input-row">
+          <select id="settings-model-select" class="select-input flex-1"></select>
+          <button id="test-conn-btn" class="btn btn-secondary" type="button">Test connection</button>
+        </div>
+        <div id="test-conn-result" class="helper-text"></div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Theme</span>
+        <div class="segmented" role="group" aria-label="Appearance theme">
+          <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="settings-default-sens" class="field-label">Default sensitivity</label>
+        <select id="settings-default-sens" class="select-input">
+          <option value="0.50">Balanced (threshold 50%)</option>
+          <option value="0.30">Cautious (threshold 30%)</option>
+        </select>
+      </div>
+
+      <div class="sheet-footer">
+        <button id="settings-done-btn" class="btn btn-primary" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
