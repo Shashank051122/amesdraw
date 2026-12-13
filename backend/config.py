@@ -32,7 +32,7 @@ class Settings:
     log_level: str
     llm_provider: str = "auto"
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "qwen/qwen3.8-27b"
     openrouter_api_key: str = ""
     openrouter_model: str = "openrouter/free"
     max_body_bytes: int = 20 * 1024
@@ -66,8 +66,8 @@ class Settings:
             ollama_timeout=max(1, int(raw_timeout)),
             llm_provider=provider,
             groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),
-            groq_model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
-            or "llama-3.3-70b-versatile",
+            groq_model=os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b").strip()
+            or "qwen/qwen3.8-27b",
             openrouter_api_key=os.getenv("OPENROUTER_API_KEY", "").strip(),
             openrouter_model=os.getenv("OPENROUTER_MODEL", "openrouter/free").strip()
             or "openrouter/free",

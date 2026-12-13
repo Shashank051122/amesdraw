@@ -83,7 +83,7 @@ Open `http://127.0.0.1:5050` in your browser.
 ## Hosting & Cloud AI (`Groq` / `OpenRouter` + `Render`)
 
 - **On your Mac (`LLM_PROVIDER=auto`):** AmesDraw automatically uses your **local Ollama** (`http://localhost:11434`) whenever it is running.
-- **When deployed online (no local Ollama):** Set `GROQ_API_KEY` (default `llama-3.3-70b-versatile`) and/or `OPENROUTER_API_KEY` (default `openrouter/free`), and AmesDraw automatically falls back to Groq or OpenRouter—and lets you switch providers anytime in **Settings**.
+- **When deployed online (no local Ollama):** Set `GROQ_API_KEY` (default `qwen/qwen3.8-27b`) and/or `OPENROUTER_API_KEY` (default `openrouter/free`), and AmesDraw automatically falls back to Groq or OpenRouter—and lets you switch providers anytime in **Settings**.
 - **Deploy to Render:** Push this repository to GitHub and create a Blueprint from [render.yaml](render.yaml) (configured with `gunicorn`, `PORT`, `standard` plan, and secret prompts for `GROQ_API_KEY` / `OPENROUTER_API_KEY`), or run the included [Dockerfile](Dockerfile).
 
 ---

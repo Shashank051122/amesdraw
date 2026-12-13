@@ -17,8 +17,9 @@ from backend.llm.parsing import StreamThinkFilter, validate_json_against_schema
 logger = logging.getLogger("amesdraw.llm.cloud")
 
 GROQ_CURATED_MODELS: tuple[str, ...] = (
-    "llama-3.3-70b-versatile",
-    "llama-3.1-8b-instant",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
 )
 
 OPENROUTER_CURATED_MODELS: tuple[str, ...] = (

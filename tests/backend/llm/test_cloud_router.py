@@ -31,7 +31,7 @@ def _make_settings(tmp_path: Path, **overrides) -> Settings:
         log_level="WARNING",
         llm_provider="auto",
         groq_api_key="",
-        groq_model="llama-3.3-70b-versatile",
+        groq_model="qwen/qwen3.8-27b",
         openrouter_api_key="",
         openrouter_model="openrouter/free",
     )
@@ -93,7 +93,7 @@ def test_cloud_client_streams_and_strips_think(monkeypatch: pytest.MonkeyPatch) 
         provider="groq",
         base_url="https://api.groq.com/openai/v1",
         api_key="gsk_test",
-        default_model="llama-3.3-70b-versatile",
+        default_model="qwen/qwen3.8-27b",
         curated_models=GROQ_CURATED_MODELS,
     )
     out = "".join(client.chat_stream([{"role": "user", "content": "Hi"}]))
