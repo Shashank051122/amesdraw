@@ -736,6 +736,7 @@
 /* Heatmap */
 .section-subhead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -761,10 +762,73 @@
 
 .heatmap-table {
   width: 100%;
+  min-width: 560px;
   border-collapse: separate;
   border-spacing: 4px;
   font-size: var(--text-caption);
   table-layout: fixed;
+}
+
+.heatmap-mobile {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.heatmap-mobile-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: var(--text-caption);
+  table-layout: fixed;
+}
+
+.heatmap-mobile-table th {
+  font-weight: 600;
+  color: var(--label-secondary);
+  padding: 3px 1px;
+  text-align: center;
+}
+
+.heatmap-mobile-table th[scope="row"],
+.heatmap-mobile-cond-th {
+  text-align: left;
+  padding-right: 4px;
+  width: 60px;
+  vertical-align: middle;
+}
+
+.heatmap-mobile-cond-cell {
+  line-height: 1.15;
+}
+
+.heatmap-cond-tag {
+  display: block;
+  color: var(--label);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.heatmap-cond-sub {
+  display: block;
+  color: var(--label-tertiary);
+  font-weight: 500;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .heatmap-scroll {
+    display: none;
+  }
+
+  .heatmap-mobile {
+    display: flex;
+  }
+
+  .heatmap-card {
+    padding: 10px;
+  }
 }
 
 .heatmap-table th {

@@ -3,7 +3,11 @@
 import { clearNode, el } from "../utils/dom.js";
 import { formatDecimal, formatPercent } from "../utils/format.js";
 
-const STRAIN_ORDER = ["TA100", "TA102", "TA104", "TA1535", "TA97", "TA98", "TA1537", "TA1538"];
+const STRAIN_GROUPS = [
+  { label: "Base-pair strains", strains: ["TA100", "TA102", "TA104", "TA1535"] },
+  { label: "Frameshift strains", strains: ["TA97", "TA98", "TA1537", "TA1538"] },
+];
+const STRAIN_ORDER = STRAIN_GROUPS.flatMap((g) => g.strains);
 
 function cellPalette(prob) {
   if (prob >= 0.6) {
@@ -13,6 +17,25 @@ function cellPalette(prob) {
     return { bg: "#FFD68A", fg: "#4A2900" };
   }
   return { bg: "var(--control-bg)", fg: "var(--label)" };
+}
+
+function createCellButton(task, strain, rowSpec, staggerIndex, onSelect) {
+  const { bg, fg } = cellPalette(task.p);
+  const btn = el("button", {
+    className: task.positive ? "heatmap-cell-btn is-flagged" : "heatmap-cell-btn",
+    text: formatPercent(task.p),
+    attrs: {
+      type: "button",
+      "aria-label": `${strain} ${rowSpec.label}: ${formatPercent(task.p)}${task.positive ? ", flagged positive" : ""}`,
+      title: `${strain} (${rowSpec.s9 ? "+S9" : "-S9"}): ${formatDecimal(task.p)}${task.drivers?.length ? " — " + task.drivers.join(", ") : ""}`,
+    },
+  });
+  btn.style.setProperty("--cell-bg", bg);
+  btn.style.setProperty("--cell-fg", fg);
+  btn.style.setProperty("--stagger-index", String(staggerIndex));
+  btn.addEventListener("click", () => onSelect(task));
+  btn.addEventListener("focus", () => onSelect(task));
+  return btn;
 }
 
 /**
@@ -113,8 +136,8 @@ export function renderHeatmap(container, prediction) {
 
   const tbody = el("tbody");
   const rowsSpec = [
-    { s9: false, label: "Without liver enzymes (-S9)" },
-    { s9: true, label: "With liver enzymes (+S9)" },
+    { s9: false, label: "Without liver enzymes (-S9)", shortTag: "-S9", shortSub: "No liver" },
+    { s9: true, label: "With liver enzymes (+S9)", shortTag: "+S9", shortSub: "With liver" },
   ];
 
   let stagger = 0;
@@ -126,22 +149,7 @@ export function renderHeatmap(container, prediction) {
       const task = prediction.tasks.find((t) => t.strain === strain && t.s9 === rowSpec.s9);
       const td = el("td");
       if (task) {
-        const { bg, fg } = cellPalette(task.p);
-        const btn = el("button", {
-          className: task.positive ? "heatmap-cell-btn is-flagged" : "heatmap-cell-btn",
-          text: formatPercent(task.p),
-          attrs: {
-            type: "button",
-            "aria-label": `${strain} ${rowSpec.label}: ${formatPercent(task.p)}${task.positive ? ", flagged positive" : ""}`,
-            title: `${strain} (${rowSpec.s9 ? "+S9" : "-S9"}): ${formatDecimal(task.p)}${task.drivers?.length ? " — " + task.drivers.join(", ") : ""}`,
-          },
-        });
-        btn.style.setProperty("--cell-bg", bg);
-        btn.style.setProperty("--cell-fg", fg);
-        btn.style.setProperty("--stagger-index", String(stagger++));
-        btn.addEventListener("click", () => showDetail(task));
-        btn.addEventListener("focus", () => showDetail(task));
-        td.appendChild(btn);
+        td.appendChild(createCellButton(task, strain, rowSpec, stagger++, showDetail));
       }
       tr.appendChild(td);
     }
@@ -151,6 +159,54 @@ export function renderHeatmap(container, prediction) {
   table.appendChild(tbody);
   scrollWrap.appendChild(table);
   heatmapCard.appendChild(scrollWrap);
+
+  const mobileWrap = el("div", { className: "heatmap-mobile" });
+  let mobileStagger = 0;
+  for (const group of STRAIN_GROUPS) {
+    const groupTable = el("table", { className: "heatmap-mobile-table" });
+    const gHead = el("thead");
+    const gTitleRow = el("tr");
+    gTitleRow.appendChild(el("th", { className: "heatmap-mobile-cond-th", attrs: { scope: "col" } }));
+    gTitleRow.appendChild(
+      el("th", {
+        className: "heatmap-group-th",
+        text: group.label,
+        attrs: { colspan: String(group.strains.length), scope: "colgroup" },
+      })
+    );
+    gHead.appendChild(gTitleRow);
+
+    const gStrainRow = el("tr");
+    gStrainRow.appendChild(el("th", { text: "Cond.", attrs: { scope: "col" } }));
+    for (const strain of group.strains) {
+      gStrainRow.appendChild(el("th", { text: strain, attrs: { scope: "col" } }));
+    }
+    gHead.appendChild(gStrainRow);
+    groupTable.appendChild(gHead);
+
+    const gBody = el("tbody");
+    for (const rowSpec of rowsSpec) {
+      const tr = el("tr");
+      const condTh = el("th", { className: "heatmap-mobile-cond-cell", attrs: { scope: "row" } });
+      condTh.appendChild(el("span", { className: "heatmap-cond-tag", text: rowSpec.shortTag }));
+      condTh.appendChild(el("span", { className: "heatmap-cond-sub", text: rowSpec.shortSub }));
+      tr.appendChild(condTh);
+
+      for (const strain of group.strains) {
+        const task = prediction.tasks.find((t) => t.strain === strain && t.s9 === rowSpec.s9);
+        const td = el("td");
+        if (task) {
+          td.appendChild(createCellButton(task, strain, rowSpec, mobileStagger++, showDetail));
+        }
+        tr.appendChild(td);
+      }
+      gBody.appendChild(tr);
+    }
+    groupTable.appendChild(gBody);
+    mobileWrap.appendChild(groupTable);
+  }
+
+  heatmapCard.appendChild(mobileWrap);
   heatmapCard.appendChild(detailPopover);
   container.appendChild(heatmapCard);
 }
